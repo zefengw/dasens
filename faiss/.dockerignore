@@ -1,0 +1,62 @@
+# --- Python build cruft ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+*.dist-info/
+.eggs/
+pip-wheel-metadata/
+build/
+dist/
+
+# --- Virtual envs / package caches ---
+.venv/
+venv/
+env/
+.python_packages/
+.cache/
+.huggingface/
+.conda/
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Logs & sqlite/db artifacts ---
+*.log
+*.sqlite
+*.db
+*.db-journal
+
+# --- Secrets (keep example) ---
+.env
+.env.*
+!.env.example
+
+# --- Test & old code not needed in runtime image ---
+tests/
+old_scripts/
+test.json
+train_request.json
+
+# --- Big local data; mount at runtime instead ---
+data/
+# If you keep a README under data/, un-comment the next line to allow it:
+# !data/README.md
+
+# --- Artifacts / indexes (should live on mounted volumes) ---
+*.faiss
+*.tar
+*.tar.gz
+*.zip
+*.gz
+
+# --- Git / CI metadata (not needed in image) ---
+.git/
+.github/

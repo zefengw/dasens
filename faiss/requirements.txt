@@ -1,0 +1,18 @@
+Flask==3.0.*
+gunicorn==21.*
+faiss-cpu==1.8.0.post1
+numpy==1.26.*
+sentence-transformers==2.7.0
+pydantic==2.8.*
+sqlite-utils==3.*
+lmdb==1.4.*
+python-dotenv==1.*
+tqdm==4.*
+requests==2.*
+pandas
+# Optional for testing and load testing
+pytest==8.*
+locust==2.*
+# Additional dependencies for development
+flask-cors==4.*
+jsonschema==4.*

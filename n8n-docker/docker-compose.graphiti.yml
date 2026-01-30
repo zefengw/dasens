@@ -1,0 +1,92 @@
+version: "3.8"
+
+services:
+  # Commented out local Neo4j since using cloud instance
+  # neo4j:
+  #   image: neo4j:5.23-community
+  #   container_name: neo4j_graphiti
+  #   restart: unless-stopped
+  #   ports:
+  #     - "7474:7474" # HTTP
+  #     - "7687:7687" # Bolt
+  #   environment:
+  #     - NEO4J_AUTH=neo4j/graphiti_password
+  #     - NEO4J_PLUGINS=["apoc"]
+  #     - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+  #     - NEO4J_dbms_memory_heap_initial__size=512m
+  #     - NEO4J_dbms_memory_heap_max__size=2G
+  #   volumes:
+  #     - neo4j_data:/data
+  #     - neo4j_logs:/logs
+  #     - neo4j_import:/var/lib/neo4j/import
+  #     - neo4j_plugins:/plugins
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:7474/"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+
+  graphiti-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.graphiti
+    container_name: graphiti_api
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - NEO4J_URI=${NEO4J_URI}
+      - NEO4J_USERNAME=${NEO4J_USERNAME}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - DEBUG=${DEBUG:-false}
+    # Removed dependency on local neo4j since using cloud instance
+    # depends_on:
+    #   neo4j:
+    #     condition: service_healthy
+    volumes:
+      - ./app:/app/app
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Optional: Include the existing n8n service
+  n8n:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: n8n-python
+    restart: unless-stopped
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE:-true}
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-password}
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_SECURE_COOKIE=false
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_HOST=localhost
+      - N8N_PORT=${N8N_PORT:-5678}
+      - WEBHOOK_TUNNEL_URL=http://localhost:${N8N_PORT:-5678}
+      # Environment variables for Graphiti API integration
+      - GRAPHITI_API_URL=http://graphiti-api:8000
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./scripts:/home/node/python_scripts
+      - n8n_venv:/home/node/venv
+    depends_on:
+      - graphiti-api
+
+volumes:
+  # neo4j_data:
+  # neo4j_logs:
+  # neo4j_import:
+  # neo4j_plugins:
+  n8n_data:
+  n8n_venv:

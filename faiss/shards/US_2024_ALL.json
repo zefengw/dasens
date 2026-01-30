@@ -1,0 +1,12 @@
+{
+  "shard_id": "US_2024_ALL",
+  "index_path": "/srv/faiss/US_2024_ALL.faiss",
+  "dim": 384,
+  "metric": "l2",
+  "type": "IVF_PQ",
+  "use_opq": false,
+  "m": 16,
+  "bits": 8,
+  "nlist": 4096,
+  "trained": true
+}

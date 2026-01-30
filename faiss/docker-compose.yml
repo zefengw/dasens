@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  faiss:
+    image: docker.io/zefengw/faiss-api:0.1.0
+    container_name: faiss-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - HOST=0.0.0.0
+      - PORT=8080
+      - INDEX_ROOT=/srv/faiss
+      - DOCSTORE_PATH=/srv/docstore/patents.sqlite
+      - NPROBE_DEFAULT=64
+      - SHARDS=US_2024_ALL
+    volumes:
+      - /mnt/faiss_encrypted:/srv/faiss
+      - /mnt/docstore_encrypted:/srv/docstore
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.faiss.rule=Host(`faiss.${SUBDOMAIN}.${DOMAIN_NAME}`)
+      - traefik.http.routers.faiss.entrypoints=web,websecure
+      - traefik.http.routers.faiss.tls=true
+      - traefik.http.routers.faiss.tls.certresolver=mytlschallenge
+      - traefik.http.services.faiss.loadbalancer.server.port=8080
